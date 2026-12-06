@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Câmbio de Bolso</title>
+<meta name="theme-color" content="#0f1720" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Câmbio">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1>Câmbio de Bolso</h1>
+      <button id="ratesInfo" class="rates-info" type="button" title="Atualizar cotações">
+        <span id="ratesDot" class="dot"></span><span id="ratesText">Carregando…</span>
+      </button>
+    </div>
+    <div class="top-actions">
+      <button id="editBtn" class="icon-btn" type="button" aria-label="Organizar moedas">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <button id="settingsBtn" class="icon-btn" type="button" aria-label="Ajustes">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="list-wrap">
+    <ul id="list" class="list"></ul>
+    <button id="addBtn" class="add-btn" type="button">+ Adicionar moeda</button>
+    <p class="credit"><a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Cotações por Exchange Rate API</a> · valores de referência</p>
+  </main>
+
+  <section class="keypad" id="keypad" aria-label="Teclado">
+    <button data-k="C" class="k fn">C</button>
+    <button data-k="(" class="k fn">(</button>
+    <button data-k=")" class="k fn">)</button>
+    <button data-k="/" class="k op">÷</button>
+    <button data-k="7" class="k">7</button>
+    <button data-k="8" class="k">8</button>
+    <button data-k="9" class="k">9</button>
+    <button data-k="*" class="k op">×</button>
+    <button data-k="4" class="k">4</button>
+    <button data-k="5" class="k">5</button>
+    <button data-k="6" class="k">6</button>
+    <button data-k="-" class="k op">−</button>
+    <button data-k="1" class="k">1</button>
+    <button data-k="2" class="k">2</button>
+    <button data-k="3" class="k">3</button>
+    <button data-k="+" class="k op">+</button>
+    <button data-k="," class="k">,</button>
+    <button data-k="0" class="k">0</button>
+    <button data-k="back" class="k fn" aria-label="Apagar">⌫</button>
+    <button data-k="=" class="k eq">=</button>
+  </section>
+</div>
+
+<!-- Adicionar moeda -->
+<div id="addSheet" class="sheet" hidden>
+  <div class="sheet-card">
+    <div class="sheet-head">
+      <input id="search" type="search" placeholder="Buscar moeda ou país…" autocomplete="off">
+      <button class="close" data-close type="button">Fechar</button>
+    </div>
+    <ul id="allList" class="all-list"></ul>
+  </div>
+</div>
+
+<!-- Ajustes -->
+<div id="settingsSheet" class="sheet" hidden>
+  <div class="sheet-card settings">
+    <div class="sheet-head">
+      <h2>Ajustes</h2>
+      <button class="close" data-close type="button">Fechar</button>
+    </div>
+    <label class="row-toggle">
+      <span>
+        <strong>Mostrar custo real no cartão</strong>
+        <small>Mostra quanto o valor deve sair em reais na fatura, já com o acréscimo.</small>
+      </span>
+      <input id="costToggle" type="checkbox">
+    </label>
+    <label class="row-field">
+      <span>
+        <strong>Acréscimo total (%)</strong>
+        <small>IOF (≈ 3,5%) + spread do banco (≈ 4–6%). Confira o seu banco.</small>
+      </span>
+      <input id="costPct" type="text" inputmode="decimal" value="7,5">
+    </label>
+    <button id="refreshBtn" class="wide-btn" type="button">Atualizar cotações agora</button>
+    <p id="settingsInfo" class="muted"></p>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="rates-fallback.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
